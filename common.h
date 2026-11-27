@@ -17,10 +17,12 @@ struct Token {
 };
 
 Token *token;
+char *user_input;
 
 
 void error(char *fmt, ...);
-Token *tokenize(char *p);
+void error_at(char *loc, char *fmt, ...);
+Token *tokenize();
 int expect_number();
 bool at_eof();
 bool consume(char op);

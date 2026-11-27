@@ -1,4 +1,5 @@
 #include <stdio.h>
+
 #include "common.h"
 
 int main(int argc, char **argv) {
@@ -7,7 +8,8 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    token = tokenize(argv[1]);
+    user_input = argv[1];
+    token = tokenize();
 
     printf(".intel_syntax noprefix\n");
     printf(".global main\n");
