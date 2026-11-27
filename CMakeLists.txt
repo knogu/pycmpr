@@ -3,4 +3,6 @@ project(pycmpr C)
 
 set(CMAKE_C_STANDARD 23)
 
-add_executable(pycmpr main.c)
+add_executable(pycmpr main.c
+        tokenize.c
+        common.h)
