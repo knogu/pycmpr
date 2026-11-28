@@ -21,6 +21,12 @@ Node *new_binary(NodeKind kind, Node *lhs, Node *rhs) {
     return node;
 }
 
+Node *new_unary(NodeKind kind, Node *expr) {
+    Node *node = new_node(kind);
+    node->lhs = expr;
+    return node;
+}
+
 Node *new_num(int val) {
     Node *node = new_node(ND_NUM);
     node->val = val;
@@ -41,7 +47,14 @@ Node *program() {
 }
 
 // stmt = expr "\n"
+//      | "return" expr \n
 Node *stmt() {
+    if (consume("return")) {
+        Node *node = new_unary(ND_RETURN, expr());
+        expect("\n");
+        return node;
+    }
+
     Node *node = expr();
     expect("\n");
     return node;
