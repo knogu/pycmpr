@@ -15,6 +15,7 @@ struct Token {
     Token *next;
     int val; // If kind is TK_NUM, its value
     char *str; // Token string
+    int len;
 };
 
 Token *token;
@@ -26,14 +27,18 @@ void error_at(char *loc, char *fmt, ...);
 Token *tokenize();
 int expect_number();
 bool at_eof();
-bool consume(char op);
-void expect(char op);
+bool consume(char *op);
+void expect(char *op);
 
 typedef enum {
     ND_ADD,
     ND_SUB,
     ND_MUL,
     ND_DIV,
+    ND_EQ,
+    ND_NE,
+    ND_LT,
+    ND_LE,
     ND_NUM,
 } NodeKind;
 
@@ -46,6 +51,9 @@ struct Node {
 };
 
 Node *expr();
+Node *equality();
+Node *relational();
+Node *add();
 Node *mul();
 Node *primary();
 
