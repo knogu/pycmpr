@@ -5,6 +5,7 @@
 
 typedef enum {
     TK_RESERVED, // Keywords or punctuators
+    TK_ID,
     TK_NUM, // Integer literals
     TK_EOF,
 } TokenKind;
@@ -28,6 +29,7 @@ Token *tokenize();
 int expect_number();
 bool at_eof();
 bool consume(char *op);
+Token* consume_id();
 void expect(char *op);
 
 typedef enum {
@@ -39,8 +41,10 @@ typedef enum {
     ND_NE,
     ND_LT,
     ND_LE,
+    ND_ASSIGN,
     ND_RETURN,
     ND_EXPR_STMT,
+    ND_LVAR,
     ND_NUM,
 } NodeKind;
 
@@ -50,6 +54,7 @@ struct Node {
     Node *next;
     Node *lhs;
     Node *rhs;
+    char name;
     int val;
 };
 

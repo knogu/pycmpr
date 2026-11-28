@@ -35,6 +35,15 @@ bool consume(char *op) {
     return true;
 }
 
+Token *consume_id() {
+    if (token->kind != TK_ID) {
+        return NULL;
+    }
+    Token *t = token;
+    token = token->next;
+    return t;
+}
+
 void expect(char *op) {
     if (token->kind != TK_RESERVED || strlen(op) != token->len || memcmp(token->str, op, token->len)) {
         error_at(token->str, "expected '%c'", op);
@@ -100,13 +109,18 @@ Token *tokenize() {
             continue;
         }
 
-        if (strchr("+-*/()<>", *p)) {
+        if (strchr("+-*/()<>=", *p)) {
             cur = new_token(TK_RESERVED, cur, p++, 1);
             continue;
         }
 
         if (*p == '\n') {
             cur = new_token(TK_RESERVED, cur, p++, 1);
+            continue;
+        }
+
+        if ('a' <= *p && *p <= 'z') {
+            cur = new_token(TK_ID, cur, p++, 1);
             continue;
         }
 

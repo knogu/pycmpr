@@ -19,9 +19,17 @@ int main(int argc, char **argv) {
     printf(".intel_syntax noprefix\n");
     printf(".global main\n");
     printf("main:\n");
+
+    // Prologue
+    printf("  push rbp\n");
+    printf("  mov rbp, rsp\n");
+    printf("  sub rsp, 208\n");
     for (Node *n = node; n; n = n->next) {
         gen(n);
     }
-    // printf("  ret\n");
+    printf(".Lreturn:\n");
+    printf("  mov rsp, rbp\n");
+    printf("  pop rbp\n");
+    printf("  ret\n");
     return 0;
 }
