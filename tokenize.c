@@ -2,6 +2,8 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
 #include "common.h"
 
 void error(char *fmt, ...) {
@@ -73,7 +75,7 @@ Token *tokenize() {
             continue;
         }
 
-        if (*p == '+' || *p == '-') {
+        if (strchr("+-*/()", *p)) {
             cur = new_token(TK_RESERVED, cur, p++);
             continue;
         }
@@ -84,7 +86,7 @@ Token *tokenize() {
             continue;
         }
 
-        error_at(p, "expected a number");
+        error_at(p, "invalid token");
     }
 
     new_token(TK_EOF, cur, p);

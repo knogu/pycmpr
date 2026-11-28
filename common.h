@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stdlib.h>
 
 typedef enum {
     TK_RESERVED, // Keywords or punctuators
@@ -27,3 +28,25 @@ int expect_number();
 bool at_eof();
 bool consume(char op);
 void expect(char op);
+
+typedef enum {
+    ND_ADD,
+    ND_SUB,
+    ND_MUL,
+    ND_DIV,
+    ND_NUM,
+} NodeKind;
+
+typedef struct Node Node;
+struct Node {
+    NodeKind kind;
+    Node *lhs;
+    Node *rhs;
+    int val;
+};
+
+Node *expr();
+Node *mul();
+Node *primary();
+
+void gen(Node *node);
