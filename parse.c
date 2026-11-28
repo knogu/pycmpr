@@ -1,4 +1,13 @@
 #include "common.h"
+
+Node *stmt();
+Node *expr();
+Node *equality();
+Node *relational();
+Node *add();
+Node *mul();
+Node *primary();
+
 Node *new_node(NodeKind kind) {
     Node *node = calloc(1, sizeof(Node));
     node->kind = kind;
@@ -15,6 +24,26 @@ Node *new_binary(NodeKind kind, Node *lhs, Node *rhs) {
 Node *new_num(int val) {
     Node *node = new_node(ND_NUM);
     node->val = val;
+    return node;
+}
+
+// program = stmt*
+Node *program() {
+    Node head;
+    head.next = NULL;
+    Node *cur = &head;
+
+    while (!at_eof()) {
+        cur->next = stmt();
+        cur = cur->next;
+    }
+    return head.next;
+}
+
+// stmt = expr "\n"
+Node *stmt() {
+    Node *node = expr();
+    expect("\n");
     return node;
 }
 

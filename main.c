@@ -3,21 +3,26 @@
 #include "common.h"
 
 int main(int argc, char **argv) {
-    if (argc != 2) {
-        error("%s: invalid number of arguments", argv[0]);
-        return 1;
-    }
+    char buffer[4096];
+    size_t total_len = 0;
+    int ch;
 
-    user_input = argv[1];
+    while ((ch = getchar()) != EOF && total_len < sizeof(buffer) - 1) {
+        buffer[total_len++] = (char)ch;
+    }
+    buffer[total_len] = '\0';
+
+    user_input = buffer;
     token = tokenize();
-    Node *node = expr();
+    Node *node = program();
 
     printf(".intel_syntax noprefix\n");
     printf(".global main\n");
     printf("main:\n");
-    gen(node);
-
-    printf("  pop rax\n");
+    for (Node *n = node; n; n = n->next) {
+        gen(n);
+        printf("  pop rax\n");
+    }
     printf("  ret\n");
     return 0;
 }

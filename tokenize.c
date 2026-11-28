@@ -75,7 +75,7 @@ Token *tokenize() {
     Token *cur = &head;
 
     while (*p) {
-        if (isspace(*p)) {
+        if (*p == ' ') {
             p++;
             continue;
         }
@@ -87,6 +87,11 @@ Token *tokenize() {
         }
 
         if (strchr("+-*/()<>", *p)) {
+            cur = new_token(TK_RESERVED, cur, p++, 1);
+            continue;
+        }
+
+        if (*p == '\n') {
             cur = new_token(TK_RESERVED, cur, p++, 1);
             continue;
         }
