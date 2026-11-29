@@ -32,6 +32,13 @@ bool consume(char *op);
 Token* consume_id();
 void expect(char *op);
 
+typedef struct Var Var;
+struct Var {
+    Var *next;
+    char *name;
+    int offset;
+};
+
 typedef enum {
     ND_ADD,
     ND_SUB,
@@ -44,7 +51,7 @@ typedef enum {
     ND_ASSIGN,
     ND_RETURN,
     ND_EXPR_STMT,
-    ND_LVAR,
+    ND_VAR,
     ND_NUM,
 } NodeKind;
 
@@ -54,10 +61,16 @@ struct Node {
     Node *next;
     Node *lhs;
     Node *rhs;
-    char name;
+    Var *var;
     int val;
 };
 
-Node *program();
+typedef struct {
+    Node *node;
+    Var *locals;
+    int stack_size;
+} Program;
 
-void gen(Node *node);
+Program *program();
+
+void codegen(Program *prog);

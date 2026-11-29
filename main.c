@@ -14,22 +14,15 @@ int main(int argc, char **argv) {
 
     user_input = buffer;
     token = tokenize();
-    Node *node = program();
+    Program *prog = program();
 
-    printf(".intel_syntax noprefix\n");
-    printf(".global main\n");
-    printf("main:\n");
-
-    // Prologue
-    printf("  push rbp\n");
-    printf("  mov rbp, rsp\n");
-    printf("  sub rsp, 208\n");
-    for (Node *n = node; n; n = n->next) {
-        gen(n);
+    int offset = 0;
+    for (Var *var = prog->locals; var; var = var->next) {
+        offset += 8;
+        var->offset = offset;
     }
-    printf(".Lreturn:\n");
-    printf("  mov rsp, rbp\n");
-    printf("  pop rbp\n");
-    printf("  ret\n");
+    prog->stack_size = offset;
+
+    codegen(prog);
     return 0;
 }
