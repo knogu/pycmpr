@@ -89,6 +89,24 @@ Node *stmt() {
         return node;
     }
 
+    if (consume("if")) {
+        Node *node = new_node(ND_IF);
+        node->cond = expr();
+        expect(":");
+        expect("\n");
+        expect_indent();
+        node->then = stmt();
+        consume_dedent();
+        if (consume("else")) {
+            expect(":");
+            expect("\n");
+            expect_indent();
+            node->els = stmt();
+            consume_dedent();
+        }
+        return node;
+    }
+
     Node *node = new_unary(ND_EXPR_STMT, expr());
     expect("\n");
     return node;

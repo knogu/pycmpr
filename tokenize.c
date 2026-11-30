@@ -51,6 +51,21 @@ void expect(char *op) {
     token = token->next;
 }
 
+bool consume_dedent() {
+    if (token->kind != TK_DEDENT) {
+        return false;
+    }
+    token = token->next;
+    return true;
+}
+
+void expect_indent() {
+    if (token->kind != TK_INDENT) {
+        error_at(token->str, "expected indent");
+    }
+    token = token->next;
+}
+
 int expect_number() {
     if (token->kind != TK_NUM) {
         error_at(token->str, "expected a number");
@@ -85,31 +100,67 @@ bool is_alnum(char c) {
     return is_alpha(c) || ('0' <= c && c <= '9');
 }
 
+char *starts_with_reserved(char *p) {
+    static char *kw[] = {"return", "if", "else"};
+
+    for (int i = 0; i < sizeof(kw) / sizeof(*kw); i++) {
+        int len = strlen(kw[i]);
+        if (starts_with(p, kw[i]) && !is_alnum(p[len])) {
+            return kw[i];
+        }
+    }
+
+    static char *ops[] = {"==", "!=", "<=", ">="};
+
+    for (int i = 0; i < sizeof(ops) / sizeof(*ops); i++) {
+        if (starts_with(p, ops[i])) {
+            return ops[i];
+        }
+    }
+
+    return NULL;
+}
+
 Token *tokenize() {
     char *p = user_input;
     Token head;
     head.next = NULL;
     Token *cur = &head;
 
+    int last_indent_cnt = 0;
     while (*p) {
+        const bool newline = (cur) && (*(p-1) == '\n');
+        if (newline && *p == ' ') {
+            int indent_cnt = 0;
+            while (*p == ' ') {
+                indent_cnt++;
+                p++;
+            }
+            if (indent_cnt % 4 != 0) {
+                error_at(p, "incorrect space count at line head");
+            }
+            indent_cnt = indent_cnt / 4;
+            if (indent_cnt > last_indent_cnt) {
+                cur = new_token(TK_INDENT, cur, p, 1);
+            } else if (indent_cnt < last_indent_cnt) {
+                cur = new_token(TK_DEDENT, cur, p, 1);
+            }
+        }
+
         if (*p == ' ') {
             p++;
             continue;
         }
 
-        if (starts_with(p, "return") && !is_alnum(p[6])) {
-            cur = new_token(TK_RESERVED, cur, p++, 6);
-            p += 6;
+        char *kw = starts_with_reserved(p);
+        if (kw) {
+            int len = strlen(kw);
+            cur = new_token(TK_RESERVED, cur, p, len);
+            p += len;
             continue;
         }
 
-        if (starts_with(p, "==") || starts_with(p, "!=") || starts_with(p, "<=") || starts_with(p, ">=")) {
-            cur = new_token(TK_RESERVED, cur, p, 2);
-            p += 2;
-            continue;
-        }
-
-        if (strchr("+-*/()<>=", *p)) {
+        if (strchr("+-*/()<>=:", *p)) {
             cur = new_token(TK_RESERVED, cur, p++, 1);
             continue;
         }

@@ -18,6 +18,20 @@ assert() {
   fi
 }
 
+assert 1 'if 1:
+    return 1
+else:
+    return 3'
+assert 3 'if 0:
+    return 1
+else:
+    return 3'
+assert 1 'if 1:
+    return 1
+return 3'
+assert 3 'if 0:
+    return 1
+return 3'
 assert 4 'foo=4
 return foo'
 assert 8 'foo123=3

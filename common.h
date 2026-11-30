@@ -8,6 +8,8 @@ typedef enum {
     TK_ID,
     TK_NUM, // Integer literals
     TK_EOF,
+    TK_INDENT,
+    TK_DEDENT,
 } TokenKind;
 
 typedef struct Token Token;
@@ -17,6 +19,7 @@ struct Token {
     int val; // If kind is TK_NUM, its value
     char *str; // Token string
     int len;
+    int indent_cnt;
 };
 
 Token *token;
@@ -27,6 +30,8 @@ void error(char *fmt, ...);
 void error_at(char *loc, char *fmt, ...);
 Token *tokenize();
 int expect_number();
+void expect_indent();
+bool consume_dedent();
 bool at_eof();
 bool consume(char *op);
 Token* consume_id();
@@ -50,6 +55,7 @@ typedef enum {
     ND_LE,
     ND_ASSIGN,
     ND_RETURN,
+    ND_IF,
     ND_EXPR_STMT,
     ND_VAR,
     ND_NUM,
@@ -61,6 +67,12 @@ struct Node {
     Node *next;
     Node *lhs;
     Node *rhs;
+
+    // if
+    Node *cond;
+    Node *then;
+    Node *els;
+
     Var *var;
     int val;
 };
