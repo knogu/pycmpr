@@ -107,6 +107,17 @@ Node *stmt() {
         return node;
     }
 
+    if (consume("while")) {
+        Node *node = new_node(ND_WHILE);
+        node->cond = expr();
+        expect(":");
+        expect("\n");
+        expect_indent();
+        node->then = stmt();
+        consume_dedent(); // なぜかdedentになってない
+        return node;
+    }
+
     Node *node = new_unary(ND_EXPR_STMT, expr());
     expect("\n");
     return node;

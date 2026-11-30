@@ -101,7 +101,7 @@ bool is_alnum(char c) {
 }
 
 char *starts_with_reserved(char *p) {
-    static char *kw[] = {"return", "if", "else"};
+    static char *kw[] = {"return", "if", "else", "while"};
 
     for (int i = 0; i < sizeof(kw) / sizeof(*kw); i++) {
         int len = strlen(kw[i]);
@@ -145,6 +145,12 @@ Token *tokenize() {
             } else if (indent_cnt < last_indent_cnt) {
                 cur = new_token(TK_DEDENT, cur, p, 1);
             }
+            last_indent_cnt = indent_cnt;
+        } else if (newline) { // no space at line head. check dedent
+            if (0 < last_indent_cnt) {
+                cur = new_token(TK_DEDENT, cur, p, 1);
+            }
+            last_indent_cnt = 0;
         }
 
         if (*p == ' ') {

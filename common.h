@@ -56,6 +56,7 @@ typedef enum {
     ND_ASSIGN,
     ND_RETURN,
     ND_IF,
+    ND_WHILE,
     ND_EXPR_STMT,
     ND_VAR,
     ND_NUM,
@@ -68,10 +69,9 @@ struct Node {
     Node *lhs;
     Node *rhs;
 
-    // if
-    Node *cond;
-    Node *then;
-    Node *els;
+    Node *cond; // if or while
+    Node *then; // if
+    Node *els; // if
 
     Var *var;
     int val;
