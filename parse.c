@@ -94,15 +94,15 @@ Node *stmt() {
         node->cond = expr();
         expect(":");
         expect("\n");
-        expect_indent();
+        // expect_indent();
         node->then = stmt();
-        consume_dedent();
+        // consume_dedent();
         if (consume("else")) {
             expect(":");
             expect("\n");
-            expect_indent();
+            // expect_indent();
             node->els = stmt();
-            consume_dedent();
+            // consume_dedent();
         }
         return node;
     }
@@ -112,9 +112,27 @@ Node *stmt() {
         node->cond = expr();
         expect(":");
         expect("\n");
-        expect_indent();
+        // expect_indent();
         node->then = stmt();
-        consume_dedent(); // なぜかdedentになってない
+        // consume_dedent();
+        return node;
+    }
+
+    if (consume_indent()) {
+        Node head;
+        head.next = NULL;
+        Node *cur = &head;
+
+        // !at_eof is to allow block (at eof) finishing without dedent
+        // if this won't be good in the future, remove it and force input to finish with dedent
+        // (e.g., by putting unreachable statement)
+        while (!consume_dedent() && !at_eof()) {
+            cur->next = stmt();
+            cur = cur->next;
+        }
+
+        Node *node = new_node(ND_BLOCK);
+        node->body = head.next;
         return node;
     }
 

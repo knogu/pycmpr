@@ -66,6 +66,14 @@ void expect_indent() {
     token = token->next;
 }
 
+bool consume_indent() {
+    if (token->kind != TK_INDENT) {
+        return false;
+    }
+    token = token->next;
+    return true;
+}
+
 int expect_number() {
     if (token->kind != TK_NUM) {
         error_at(token->str, "expected a number");

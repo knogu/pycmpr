@@ -31,6 +31,7 @@ void error_at(char *loc, char *fmt, ...);
 Token *tokenize();
 int expect_number();
 void expect_indent();
+bool consume_indent();
 bool consume_dedent();
 bool at_eof();
 bool consume(char *op);
@@ -57,6 +58,7 @@ typedef enum {
     ND_RETURN,
     ND_IF,
     ND_WHILE,
+    ND_BLOCK,
     ND_EXPR_STMT,
     ND_VAR,
     ND_NUM,
@@ -72,6 +74,8 @@ struct Node {
     Node *cond; // if or while
     Node *then; // if
     Node *els; // if
+
+    Node *body; // block
 
     Var *var;
     int val;
