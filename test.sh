@@ -6,7 +6,8 @@ assert() {
   # echo adds newline at the end of input
   echo "$input" | ~/pycmpr/cmake-build-debug/pycmpr > tmp.s
   scp ./tmp.s "$user@$host":~/tmp.s > /dev/null
-  ssh "$user@$host" 'gcc -static -o tmp tmp.s && ./tmp'
+  scp ./tmp.c "$user@$host":~/tmp.c > /dev/null
+  ssh "$user@$host" 'gcc -xc -c -o tmp2.o tmp.c && gcc -static -o tmp tmp.s tmp2.o && ./tmp'
   actual="$?"
 
   if [ "$actual" = "$expected" ]
@@ -18,6 +19,8 @@ assert() {
   fi
 }
 
+assert 5 'return ret5()'
+assert 3 'return ret3()'
 assert 1 'if 1:
     a = 1
     return a

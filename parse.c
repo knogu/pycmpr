@@ -216,7 +216,8 @@ Node *mul() {
     }
 }
 
-// primary = "(" expr ")" | identifier | num
+// primary = "(" expr ")" | identifier args? | num
+// args = "()"
 Node *primary() {
     if (consume("(")) {
         Node *node = expr();
@@ -225,6 +226,13 @@ Node *primary() {
     }
     Token *tok = consume_id();
     if (tok) {
+        if (consume("(")) {
+            expect(")");
+            Node *node = new_node(ND_FUNCALL);
+            node->func_name = strndup(tok->str, tok->len);
+            return node;
+        }
+
         Var *var = find_var(tok);
         if (!var) {
             var = push_var(strndup(tok->str, tok->len));

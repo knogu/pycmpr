@@ -59,6 +59,7 @@ typedef enum {
     ND_IF,
     ND_WHILE,
     ND_BLOCK,
+    ND_FUNCALL,
     ND_EXPR_STMT,
     ND_VAR,
     ND_NUM,
@@ -76,6 +77,8 @@ struct Node {
     Node *els; // if
 
     Node *body; // block
+
+    char *func_name;
 
     Var *var;
     int val;
