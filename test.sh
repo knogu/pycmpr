@@ -19,6 +19,9 @@ assert() {
   fi
 }
 
+assert 21 'return add6(1,2,3,4,5,6)'
+assert 8 'return add(3, 5)'
+assert 2 'return sub(5, 3)'
 assert 5 'return ret5()'
 assert 3 'return ret3()'
 assert 1 'if 1:

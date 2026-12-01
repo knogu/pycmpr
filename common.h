@@ -79,6 +79,7 @@ struct Node {
     Node *body; // block
 
     char *func_name;
+    Node *args;
 
     Var *var;
     int val;
