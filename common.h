@@ -36,6 +36,7 @@ bool consume_dedent();
 bool at_eof();
 bool consume(char *op);
 Token* consume_id();
+char *expect_id();
 void expect(char *op);
 
 typedef struct Var Var;
@@ -85,12 +86,15 @@ struct Node {
     int val;
 };
 
-typedef struct {
+typedef struct Function Function;
+struct Function {
+    Function *next;
+    char *name;
     Node *node;
     Var *locals;
     int stack_size;
-} Program;
+};
 
-Program *program();
+Function *program();
 
-void codegen(Program *prog);
+void codegen(Function *prog);

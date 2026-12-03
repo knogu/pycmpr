@@ -44,6 +44,15 @@ Token *consume_id() {
     return t;
 }
 
+char *expect_id() {
+    if (token->kind != TK_ID) {
+        error_at(token->str, "expected an identifier");
+    }
+    char *s = strndup(token->str, token->len);
+    token = token->next;
+    return s;
+}
+
 void expect(char *op) {
     if (token->kind != TK_RESERVED || strlen(op) != token->len || memcmp(token->str, op, token->len)) {
         error_at(token->str, "expected '%c'", op);
@@ -109,7 +118,7 @@ bool is_alnum(char c) {
 }
 
 char *starts_with_reserved(char *p) {
-    static char *kw[] = {"return", "if", "else", "while"};
+    static char *kw[] = {"return", "if", "else", "while", "def"};
 
     for (int i = 0; i < sizeof(kw) / sizeof(*kw); i++) {
         int len = strlen(kw[i]);

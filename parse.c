@@ -2,6 +2,7 @@
 
 #include "common.h"
 
+Function *function();
 Node *stmt();
 Node *expr();
 Node *assign();
@@ -62,22 +63,50 @@ Node *new_num(int val) {
 }
 
 // program = stmt*
-Program *program() {
+Function *program() {
+    Function head;
+    head.next = NULL;
+    Function *cur = &head;
+
+    while (!at_eof()) {
+        while (consume("\n")) {}
+        if (at_eof()) {
+            break;
+        }
+        cur->next = function();
+        cur = cur->next;
+        while (consume("\n")) {}
+    }
+    return head.next;
+}
+
+// function = def ident "(" ")" ":" \n indent stmt* dedent
+Function *function() {
     locals = NULL;
+
+    expect("def");
+    char *name = expect_id();
+    expect("(");
+    expect(")");
+    expect(":");
+    expect("\n");
+    expect_indent();
 
     Node head;
     head.next = NULL;
     Node *cur = &head;
 
-    while (!at_eof()) {
+    while (!consume_dedent() && !at_eof()) {
         cur->next = stmt();
+        while (consume("\n")) {} // to handle newlines in method body
         cur = cur->next;
     }
 
-    Program *prog = calloc(1, sizeof(Program));
-    prog->node = head.next;
-    prog->locals = locals;
-    return prog;
+    Function *fn = calloc(1, sizeof(Function));
+    fn->name = name;
+    fn->node = head.next;
+    fn->locals = locals;
+    return fn;
 }
 
 // stmt = expr "\n"
