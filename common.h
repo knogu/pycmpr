@@ -41,9 +41,14 @@ void expect(char *op);
 
 typedef struct Var Var;
 struct Var {
-    Var *next;
     char *name;
     int offset;
+};
+
+typedef struct VarList VarList;
+struct VarList {
+    VarList *next;
+    Var *var;
 };
 
 typedef enum {
@@ -90,8 +95,10 @@ typedef struct Function Function;
 struct Function {
     Function *next;
     char *name;
+    VarList *params;
+
     Node *node;
-    Var *locals;
+    VarList *locals;
     int stack_size;
 };
 

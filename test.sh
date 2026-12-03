@@ -19,6 +19,29 @@ assert() {
   fi
 }
 
+assert 55 '
+def main():
+    return fib(9)
+
+def fib(x):
+    if x <= 1:
+        return 1
+    return fib(x-1) + fib(x-2)
+'
+assert 1 '
+def main():
+    return sub2(4, 3)
+
+def sub2(x,y):
+    return x - y
+'
+assert 7 '
+def main():
+    return add2(3, 4)
+
+def add2(x, y):
+    return x + y
+'
 assert 1 '
 def main():
     if 1:

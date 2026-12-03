@@ -12,10 +12,11 @@ Node *add();
 Node *mul();
 Node *primary();
 
-Var *locals;
+VarList *locals;
 
 Var *find_var(Token *tok) {
-    for (Var *var = locals; var; var = var->next) {
+    for (VarList *vl = locals; vl; vl = vl->next) {
+        Var *var = vl->var;
         if (strlen(var->name) == tok->len && !memcmp(tok->str, var->name, tok->len)) {
             return var;
         }
@@ -37,9 +38,12 @@ Node *new_var(Var *var) {
 
 Var *push_var(char *name) {
     Var *var = calloc(1, sizeof(Var));
-    var->next = locals;
     var->name = name;
-    locals = var;
+
+    VarList *vl = calloc(1, sizeof(VarList));
+    vl->var = var;
+    vl->next = locals;
+    locals = vl;
     return var;
 }
 
@@ -80,14 +84,36 @@ Function *program() {
     return head.next;
 }
 
-// function = def ident "(" ")" ":" \n indent stmt* dedent
+VarList *read_func_params() {
+    if (consume(")")) {
+        return NULL;
+    }
+
+    VarList *head = calloc(1, sizeof(VarList));
+    head->var = push_var(expect_id());
+    VarList *cur = head;
+
+    while (!consume(")")) {
+        expect(",");
+        cur->next = calloc(1, sizeof(VarList));
+        cur->next->var = push_var(expect_id());
+        cur = cur->next;
+    }
+
+    return head;
+}
+
+// function = def ident "(" params? ")" ":" \n indent stmt* dedent
+// params = id ("," id)*
 Function *function() {
     locals = NULL;
+
+    Function *fn = calloc(1, sizeof(Function));
 
     expect("def");
     char *name = expect_id();
     expect("(");
-    expect(")");
+    fn->params = read_func_params();
     expect(":");
     expect("\n");
     expect_indent();
@@ -102,7 +128,6 @@ Function *function() {
         cur = cur->next;
     }
 
-    Function *fn = calloc(1, sizeof(Function));
     fn->name = name;
     fn->node = head.next;
     fn->locals = locals;
