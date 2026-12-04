@@ -69,6 +69,10 @@ char *expect_id() {
     return s;
 }
 
+bool next_is_id_def() {
+    return token->kind == TK_ID && token->next && token->next->kind == TK_RESERVED && !memcmp(token->next->str, ":", 1);
+}
+
 void expect(char *op) {
     if (token->kind != TK_RESERVED || strlen(op) != token->len || memcmp(token->str, op, token->len)) {
         error_tok(token, "expected \"%s\"", op);
@@ -136,7 +140,7 @@ bool is_alnum(char c) {
 }
 
 char *starts_with_reserved(char *p) {
-    static char *kw[] = {"return", "if", "else", "while", "def"};
+    static char *kw[] = {"return", "if", "else", "while", "def", "int"};
 
     for (int i = 0; i < sizeof(kw) / sizeof(*kw); i++) {
         int len = strlen(kw[i]);

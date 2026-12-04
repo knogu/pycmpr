@@ -40,11 +40,13 @@ bool at_eof();
 Token *consume(char *op);
 Token *consume_id();
 char *expect_id();
+bool next_is_id_def();
 void expect(char *op);
 
 typedef struct Var Var;
 struct Var {
     char *name;
+    Type *ty;
     int offset;
 };
 
@@ -120,3 +122,5 @@ struct Type {
 };
 
 void add_type(Function *prog);
+
+Type *int_type();
