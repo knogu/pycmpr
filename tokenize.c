@@ -1,7 +1,6 @@
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "common.h"
@@ -14,10 +13,7 @@ void error(char *fmt, ...) {
     exit(1);
 }
 
-void error_at(char *loc, char *fmt, ...) {
-    va_list ap;
-    va_start(ap, fmt);
-
+void verror_at(char *loc, char *fmt, va_list ap) {
     int pos = loc - user_input;
     fprintf(stderr, "%s\n", user_input);
     fprintf(stderr, "%*s", pos, ""); // print pos spaces.
@@ -27,12 +23,32 @@ void error_at(char *loc, char *fmt, ...) {
     exit(1);
 }
 
-bool consume(char *op) {
+// Reports an error location and exit.
+void error_at(char *loc, char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    verror_at(loc, fmt, ap);
+}
+
+// Reports an error location and exit.
+void error_tok(Token *tok, char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    if (tok)
+        verror_at(tok->str, fmt, ap);
+
+    vfprintf(stderr, fmt, ap);
+    fprintf(stderr, "\n");
+    exit(1);
+}
+
+Token *consume(char *op) {
     if (token->kind != TK_RESERVED || strlen(op) != token->len || memcmp(token->str, op, token->len)) {
-        return false;
+        return NULL;
     }
+    Token *t = token;
     token = token->next;
-    return true;
+    return t;
 }
 
 Token *consume_id() {
@@ -46,7 +62,7 @@ Token *consume_id() {
 
 char *expect_id() {
     if (token->kind != TK_ID) {
-        error_at(token->str, "expected an identifier");
+        error_tok(token, "expected an identifier");
     }
     char *s = strndup(token->str, token->len);
     token = token->next;
@@ -55,17 +71,18 @@ char *expect_id() {
 
 void expect(char *op) {
     if (token->kind != TK_RESERVED || strlen(op) != token->len || memcmp(token->str, op, token->len)) {
-        error_at(token->str, "expected '%c'", op);
+        error_tok(token, "expected \"%s\"", op);
     }
     token = token->next;
 }
 
-bool consume_dedent() {
+Token *consume_dedent() {
     if (token->kind != TK_DEDENT) {
-        return false;
+        return NULL;
     }
+    Token *t = token;
     token = token->next;
-    return true;
+    return t;
 }
 
 void expect_indent() {
@@ -75,17 +92,18 @@ void expect_indent() {
     token = token->next;
 }
 
-bool consume_indent() {
+Token *consume_indent() {
     if (token->kind != TK_INDENT) {
-        return false;
+        return NULL;
     }
+    Token *t = token;
     token = token->next;
-    return true;
+    return t;
 }
 
 int expect_number() {
     if (token->kind != TK_NUM) {
-        error_at(token->str, "expected a number");
+        error_tok(token, "expected a number");
     }
     int val = token->val;
     token = token->next;

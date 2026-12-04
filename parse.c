@@ -24,14 +24,15 @@ Var *find_var(Token *tok) {
     return NULL;
 }
 
-Node *new_node(NodeKind kind) {
+Node *new_node(NodeKind kind, Token *tok) {
     Node *node = calloc(1, sizeof(Node));
     node->kind = kind;
+    node->tok = tok;
     return node;
 }
 
-Node *new_var(Var *var) {
-    Node *node = new_node(ND_VAR);
+Node *new_var(Var *var, Token *tok) {
+    Node *node = new_node(ND_VAR, tok);
     node->var = var;
     return node;
 }
@@ -47,21 +48,21 @@ Var *push_var(char *name) {
     return var;
 }
 
-Node *new_binary(NodeKind kind, Node *lhs, Node *rhs) {
-    Node *node = new_node(kind);
+Node *new_binary(NodeKind kind, Node *lhs, Node *rhs, Token *tok) {
+    Node *node = new_node(kind, tok);
     node->lhs = lhs;
     node->rhs = rhs;
     return node;
 }
 
-Node *new_unary(NodeKind kind, Node *expr) {
-    Node *node = new_node(kind);
+Node *new_unary(NodeKind kind, Node *expr, Token *tok) {
+    Node *node = new_node(kind, tok);
     node->lhs = expr;
     return node;
 }
 
-Node *new_num(int val) {
-    Node *node = new_node(ND_NUM);
+Node *new_num(int val, Token *tok) {
+    Node *node = new_node(ND_NUM, tok);
     node->val = val;
     return node;
 }
@@ -137,14 +138,15 @@ Function *function() {
 // stmt = expr "\n"
 //      | "return" expr \n
 Node *stmt() {
-    if (consume("return")) {
-        Node *node = new_unary(ND_RETURN, expr());
+    Token *tok;
+    if (tok = consume("return")) {
+        Node *node = new_unary(ND_RETURN, expr(), tok);
         expect("\n");
         return node;
     }
 
-    if (consume("if")) {
-        Node *node = new_node(ND_IF);
+    if (tok = consume("if")) {
+        Node *node = new_node(ND_IF, tok);
         node->cond = expr();
         expect(":");
         expect("\n");
@@ -161,8 +163,8 @@ Node *stmt() {
         return node;
     }
 
-    if (consume("while")) {
-        Node *node = new_node(ND_WHILE);
+    if (tok = consume("while")) {
+        Node *node = new_node(ND_WHILE, tok);
         node->cond = expr();
         expect(":");
         expect("\n");
@@ -172,7 +174,7 @@ Node *stmt() {
         return node;
     }
 
-    if (consume_indent()) {
+    if (tok = consume_indent()) {
         Node head;
         head.next = NULL;
         Node *cur = &head;
@@ -185,12 +187,12 @@ Node *stmt() {
             cur = cur->next;
         }
 
-        Node *node = new_node(ND_BLOCK);
+        Node *node = new_node(ND_BLOCK, tok);
         node->body = head.next;
         return node;
     }
 
-    Node *node = new_unary(ND_EXPR_STMT, expr());
+    Node *node = new_unary(ND_EXPR_STMT, expr(), tok);
     expect("\n");
     return node;
 }
@@ -203,20 +205,22 @@ Node *expr() {
 // assign = equality ("=" assign)?
 Node *assign() {
     Node *node = equality();
-    if (consume("=")) {
-        node = new_binary(ND_ASSIGN, node, assign());
+    Token *tok;
+    if (tok = consume("=")) {
+        node = new_binary(ND_ASSIGN, node, assign(), tok);
     }
     return node;
 }
 
 Node *equality() {
     Node *node = relational();
+    Token *tok;
 
     for (;;) {
-        if (consume("==")) {
-            node = new_binary(ND_EQ, node, relational());
-        } else if (consume("!=")) {
-            node = new_binary(ND_NE, node, relational());
+        if (tok = consume("==")) {
+            node = new_binary(ND_EQ, node, relational(), tok);
+        } else if (tok = consume("!=")) {
+            node = new_binary(ND_NE, node, relational(), tok);
         } else {
             return node;
         }
@@ -225,16 +229,17 @@ Node *equality() {
 
 Node *relational() {
     Node *node = add();
+    Token *tok;
 
     for (;;) {
-        if (consume("<")) {
-            node = new_binary(ND_LT, node, add());
-        } else if (consume("<=")) {
-            node = new_binary(ND_LE, node, add());
-        } else if (consume(">")) {
-            node = new_binary(ND_LT, add(), node);
-        } else if (consume(">=")) {
-            node = new_binary(ND_LE, add(), node);
+        if (tok = consume("<")) {
+            node = new_binary(ND_LT, node, add(), tok);
+        } else if (tok = consume("<=")) {
+            node = new_binary(ND_LE, node, add(), tok);
+        } else if (tok = consume(">")) {
+            node = new_binary(ND_LT, add(), node, tok);
+        } else if (tok = consume(">=")) {
+            node = new_binary(ND_LE, add(), node, tok);
         } else {
             return node;
         }
@@ -243,12 +248,13 @@ Node *relational() {
 
 Node *add() {
     Node *node = mul();
+    Token *tok;
 
     for (;;) {
-        if (consume("+")) {
-            node = new_binary(ND_ADD, node, mul());
-        } else if (consume("-")) {
-            node = new_binary(ND_SUB, node, mul());
+        if (tok = consume("+")) {
+            node = new_binary(ND_ADD, node, mul(), tok);
+        } else if (tok = consume("-")) {
+            node = new_binary(ND_SUB, node, mul(), tok);
         } else {
             return node;
         }
@@ -258,12 +264,13 @@ Node *add() {
 // mul = primary ("*" primary | "/" primary)*
 Node *mul() {
     Node *node = primary();
+    Token *tok;
 
     for (;;) {
-        if (consume("*")) {
-            node = new_binary(ND_MUL, node, primary());
-        } else if (consume("/")) {
-            node = new_binary(ND_DIV, node, primary());
+        if (tok = consume("*")) {
+            node = new_binary(ND_MUL, node, primary(), tok);
+        } else if (tok = consume("/")) {
+            node = new_binary(ND_DIV, node, primary(), tok);
         } else {
             return node;
         }
@@ -293,10 +300,11 @@ Node *primary() {
         expect(")");
         return node;
     }
+
     Token *tok = consume_id();
     if (tok) {
         if (consume("(")) {
-            Node *node = new_node(ND_FUNCALL);
+            Node *node = new_node(ND_FUNCALL, tok);
             node->func_name = strndup(tok->str, tok->len);
             node->args = func_args();
             return node;
@@ -306,7 +314,7 @@ Node *primary() {
         if (!var) {
             var = push_var(strndup(tok->str, tok->len));
         }
-        return new_var(var);
+        return new_var(var, tok);
     }
-    return new_num(expect_number());
+    return new_num(expect_number(), tok);
 }

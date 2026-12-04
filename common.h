@@ -28,14 +28,15 @@ char *user_input;
 
 void error(char *fmt, ...);
 void error_at(char *loc, char *fmt, ...);
+void error_tok(Token *tok, char *fmt, ...);
 Token *tokenize();
 int expect_number();
 void expect_indent();
-bool consume_indent();
-bool consume_dedent();
+Token *consume_indent();
+Token *consume_dedent();
 bool at_eof();
-bool consume(char *op);
-Token* consume_id();
+Token *consume(char *op);
+Token *consume_id();
 char *expect_id();
 void expect(char *op);
 
@@ -75,6 +76,8 @@ typedef struct Node Node;
 struct Node {
     NodeKind kind;
     Node *next;
+    Token *tok;
+
     Node *lhs;
     Node *rhs;
 
