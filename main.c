@@ -15,6 +15,7 @@ int main(int argc, char **argv) {
     user_input = buffer;
     token = tokenize();
     Function *prog = program();
+    add_type(prog);
 
     for (Function *fn = prog; fn; fn = fn->next) {
         int offset = 0;

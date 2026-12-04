@@ -7,4 +7,5 @@ add_executable(pycmpr main.c
         tokenize.c
         common.h
         parse.c
-        gen.c)
+        gen.c
+        type.c)

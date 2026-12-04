@@ -3,6 +3,8 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
+typedef struct Type Type;
+
 typedef enum {
     TK_RESERVED, // Keywords or punctuators
     TK_ID,
@@ -76,6 +78,7 @@ typedef struct Node Node;
 struct Node {
     NodeKind kind;
     Node *next;
+    Type *ty;
     Token *tok;
 
     Node *lhs;
@@ -108,3 +111,12 @@ struct Function {
 Function *program();
 
 void codegen(Function *prog);
+
+typedef enum {TY_INT, TY_PTR} TypeKind;
+
+struct Type {
+    TypeKind kind;
+    Type *base;
+};
+
+void add_type(Function *prog);
